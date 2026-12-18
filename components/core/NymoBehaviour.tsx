@@ -1,0 +1,23 @@
+"use client";
+
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+// Plain-JS behaviour shared by every NYMO site, plus this site's product screens.
+import { initCore } from "@/lib/core/behaviour";
+import { initSite } from "@/lib/site/behaviour";
+
+/**
+ * Runs the NYMO interaction layer (menus, drawer, reveals, globe, network, ticker,
+ * steppers, demo screens, form) on every page view. On a route change the previous
+ * run is aborted, which removes its listeners, observers and animation loops.
+ */
+export function NymoBehaviour() {
+  const pathname = usePathname();
+  useEffect(() => {
+    const ctrl = new AbortController();
+    initCore(ctrl.signal);
+    initSite(ctrl.signal);
+    return () => ctrl.abort();
+  }, [pathname]);
+  return null;
+}
