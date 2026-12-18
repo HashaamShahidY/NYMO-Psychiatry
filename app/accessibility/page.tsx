@@ -3,7 +3,7 @@ import { SITE } from "@/lib/site/content";
 import { pageMeta } from "@/lib/site/meta";
 
 const intro = "We want everyone to be able to use this website.";
-export const metadata = pageMeta({ path: "/accessibility/", title: "Accessibility | NYMO Psychiatry", description: intro });
+export const metadata = pageMeta({ path: "/accessibility/", title: "Accessibility | NYMO Psychiatry", description: "The accessibility standard the NYMO Psychiatry website works to, WCAG 2.2 AA, and how to tell us about any problem you find using it." });
 
 export default function Accessibility() {
   return (

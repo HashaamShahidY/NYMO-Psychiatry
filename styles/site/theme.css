@@ -17,7 +17,7 @@
   --pale:#F1F3F9;          /* pale indigo-grey: alternate sections */
   --text:#4B5B6B;          /* body copy (slate) */
   --head:#17324D;
-  --muted:#667384;
+  --muted:#5B6676;          /* 4.5:1 or better on white, pale and the indigo tints (QA) */
   --line:#DDE1EC;
   --white:#fff;
   --ok:#137A4B; --ok-soft:#E3F4EA;

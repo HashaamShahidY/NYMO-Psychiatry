@@ -37,7 +37,8 @@ export default function Home() {
             <p className="small rise r4">For solo psychiatrists, private clinics and multi-clinician teams.</p>
           </div>
           <div className="hero-visual rise r3">
-            <Globe scale=".36" cx=".55" cy=".48" />
+            {/* No labels here: the consultation card covers them, leaving half-hidden pills (QA) */}
+            <Globe scale=".36" cx=".55" cy=".48" showLabels={false} />
             <Stage rx={2} ry={-5} max={2}><ConsultScreen /></Stage>
           </div>
         </div>

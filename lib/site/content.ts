@@ -147,7 +147,7 @@ export const PORTAL_LIST = ["Complete history forms and questionnaires", "Give c
 export const INNER: InnerPage[] = [
   {
     slug: "/psychiatry-practice-management-software/", group: "Practice", h1: "Psychiatry practice management software",
-    title: "Psychiatry Practice Management Software UK | NYMO Psychiatry",
+    title: "Practice Management for Psychiatrists | NYMO Psychiatry",
     meta: "Practice management software for UK private psychiatrists and psychiatric clinics: dashboard, online booking, records, payments, invoices and reporting.",
     lead: "A dashboard, booking, records, payments and reporting for private psychiatrists and psychiatric clinics, in one place.",
     mock: "dash", step: 0,

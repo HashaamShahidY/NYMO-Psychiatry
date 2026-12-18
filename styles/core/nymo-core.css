@@ -346,7 +346,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ftr-brand .contact a{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:#fff}
 .ftr-brand .contact svg{width:16px;height:16px;color:var(--on-dark)}
 .ftr-col h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);font-weight:700;margin-bottom:16px}
-.ftr-col h2 button{all:unset;display:flex;width:100%;justify-content:space-between;align-items:center}
+.ftr-col h2 .ftr-tog{display:none}
+.ftr-col h2 button{all:unset;display:flex;width:100%;justify-content:space-between;align-items:center;box-sizing:border-box}
+.ftr-col h2 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
 .ftr-col h2 button svg{display:none;width:16px;height:16px}
 .ftr-col ul{list-style:none;display:grid;gap:10px}
 .assure{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:22px 0;border-top:1px solid rgba(255,255,255,.1)}
@@ -358,7 +360,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .notice p{max-width:880px;padding-left:16px;border-left:3px solid var(--accent)}
 .legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding:20px 0 32px;border-top:1px solid rgba(255,255,255,.1);font-size:14px}
 .legal ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px}
-.legal button{background:none;border:0;padding:0;color:rgba(255,255,255,.86);font-size:14px}
+.legal button{background:none;border:0;padding:0;min-height:24px;color:rgba(255,255,255,.86);font-size:14px}
 .legal button:hover{color:#fff;text-decoration:underline}
 
 /* ---------- forms ---------- */
@@ -371,6 +373,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .field input,.field select,.field textarea{font:inherit;font-size:17px;min-height:50px;padding:10px 14px;border-radius:var(--radius);border:1.5px solid #B9C7CB;background:#fff;color:var(--navy);transition:border-color .2s,box-shadow .2s}
 .field input:hover{border-color:#8FA3A9}
 .field input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 20%,transparent)}
+.field input:focus-visible{outline:3px solid var(--primary);outline-offset:1px}
 .field input[aria-invalid="true"]{border-color:#B42318;box-shadow:0 0 0 3px rgba(180,35,24,.12)}
 .field .err{display:none;align-items:center;gap:6px;color:#B42318;font-size:14.5px;font-weight:700}
 .field .err.show{display:flex}
@@ -451,11 +454,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   .card{padding:22px}
   .form-card{padding:24px}
   .faq-item .ans p{padding-right:0}
-  .ftr-cols{grid-template-columns:minmax(0,1fr);gap:0;padding-top:48px}
+  .ftr-cols{grid-template-columns:minmax(0,1fr);gap:0;padding-top:48px;padding-bottom:0} /* the assurance divider closes the last accordion */
   .ftr-brand{padding-bottom:24px}
   .ftr-col{border-top:1px solid rgba(255,255,255,.1)}
   .ftr-col h2{margin:0}
-  .ftr-col h2 button{min-height:56px;cursor:pointer}
+  .ftr-col h2 .ftr-h{display:none}
+  .ftr-col h2 .ftr-tog{display:flex;min-height:56px;cursor:pointer}
   .ftr-col h2 button svg{display:block;transition:transform .2s}
   .ftr-col h2 button[aria-expanded="true"] svg{transform:rotate(180deg)}
   .ftr-col ul{display:none;padding-bottom:18px}

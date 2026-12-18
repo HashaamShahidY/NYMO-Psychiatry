@@ -78,7 +78,8 @@ export function Header({ path, demoPage = false }: { path: string; demoPage?: bo
 function FooterCol({ id, title, items }: { id: string; title: string; items: [string, string | null][] }) {
   return (
     <div className="ftr-col">
-      <h2><button type="button" data-disclosure="" aria-expanded="false" aria-controls={`fc-${id}`}>{title}<Icon name="chev" /></button></h2>
+      {/* Desktop shows the plain heading; the toggle exists only where the column folds (mobile) */}
+      <h2><span className="ftr-h">{title}</span><button type="button" className="ftr-tog" data-disclosure="" aria-expanded="false" aria-controls={`fc-${id}`}>{title}<Icon name="chev" /></button></h2>
       <ul id={`fc-${id}`}>
         {items.map((i) => <li key={i[0]}>{i[1] ? <A href={i[1]}>{i[0]}</A> : <span className="soon">{i[0]}</span>}</li>)}
       </ul>

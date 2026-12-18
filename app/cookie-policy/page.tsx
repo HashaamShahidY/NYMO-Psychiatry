@@ -2,7 +2,7 @@ import { Tbc, UtilityPage } from "@/components/core/UtilityPage";
 import { pageMeta } from "@/lib/site/meta";
 
 const intro = "The cookies this website uses and how to change your choice.";
-export const metadata = pageMeta({ path: "/cookie-policy/", title: "Cookie policy | NYMO Psychiatry", description: intro });
+export const metadata = pageMeta({ path: "/cookie-policy/", title: "Cookie policy | NYMO Psychiatry", description: "The cookies the NYMO Psychiatry website uses, why we use them, and how to accept, refuse or change your analytics choice at any time." });
 
 export default function CookiePolicy() {
   return (

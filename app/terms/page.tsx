@@ -3,7 +3,7 @@ import { SITE } from "@/lib/site/content";
 import { pageMeta } from "@/lib/site/meta";
 
 const intro = "The terms that apply to using this website.";
-export const metadata = pageMeta({ path: "/terms/", title: "Terms | NYMO Psychiatry", description: intro });
+export const metadata = pageMeta({ path: "/terms/", title: "Terms | NYMO Psychiatry", description: "Terms of use for the NYMO Psychiatry website, from Nymo Health Ltd, maker of practice management and clinical software for psychiatry." });
 
 export default function Terms() {
   return (

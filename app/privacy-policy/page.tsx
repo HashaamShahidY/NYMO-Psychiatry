@@ -3,7 +3,7 @@ import { SITE } from "@/lib/site/content";
 import { pageMeta } from "@/lib/site/meta";
 
 const intro = "How Nymo Health Ltd collects and uses personal information on this website.";
-export const metadata = pageMeta({ path: "/privacy-policy/", title: "Privacy policy | NYMO Psychiatry", description: intro });
+export const metadata = pageMeta({ path: "/privacy-policy/", title: "Privacy policy | NYMO Psychiatry", description: "How Nymo Health Ltd collects, uses and protects the personal information you give on the NYMO Psychiatry website, and your rights." });
 
 export default function Privacy() {
   return (
