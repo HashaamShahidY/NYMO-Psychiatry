@@ -1,3 +1,6 @@
+// Fixed files: the same for every visitor (also needed by the WordPress static export)
+export const dynamic = "force-static";
+
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site/content";
 

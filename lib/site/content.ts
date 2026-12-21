@@ -18,7 +18,7 @@ export type InnerPage = {
 
 export const SITE = {
   name: "NYMO Psychiatry",
-  origin: "https://nymopsychiatry.co.uk", // brief: availability to be checked
+  origin: process.env.NEXT_PUBLIC_SITE_ORIGIN || "https://nymopsychiatry.co.uk", // brief: availability to be checked
   phone: "0330 088 7169",
   tel: "+443300887169",
   email: "", // to be confirmed by NYMO

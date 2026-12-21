@@ -45,7 +45,7 @@ export default function BookDemo() {
           <p className="form-warn" role="note"><Icon name="alert" />This form is for healthcare professionals and is not monitored for urgent messages. For urgent mental health support, call NHS 111. In an emergency, call 999.</p>
           {/* data-endpoint: the central NYMO sales endpoint once confirmed; empty = go straight to /thank-you/ */}
           {/* method="post": if the script never loads, details must not end up in the page address */}
-          <form data-demo-form="" noValidate data-endpoint="" method="post" action="/thank-you/">
+          <form data-demo-form="" noValidate data-endpoint={process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? ""} method="post" action="/thank-you/">
             <div className="err-summary" tabIndex={-1} role="alert"><b>There is a problem</b><ul></ul></div>
             <Field id="name" label="Full name" type="text" ac="name" ph="Dr Alex Morgan" />
             <Field id="business" label="Business name" type="text" ac="organization" ph="Ashcombe Psychiatry" />

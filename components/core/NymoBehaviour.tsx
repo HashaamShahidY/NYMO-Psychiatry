@@ -15,8 +15,10 @@ export function NymoBehaviour() {
   const pathname = usePathname();
   useEffect(() => {
     const ctrl = new AbortController();
-    initCore(ctrl.signal);
-    initSite(ctrl.signal);
+    // One failing part must not stop the rest (or crash the page)
+    for (const init of [initCore, initSite]) {
+      try { init(ctrl.signal); } catch (e) { console.error("NYMO behaviour:", e); }
+    }
     return () => ctrl.abort();
   }, [pathname]);
   return null;

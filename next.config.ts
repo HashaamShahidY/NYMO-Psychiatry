@@ -1,10 +1,16 @@
 import type { NextConfig } from "next";
 
+// WordPress theme build (npm run build:wp): a static export whose scripts, styles and fonts load
+// from the theme folder. The theme sends its headers itself (wordpress/theme/functions.php).
+const WP = process.env.NYMO_WP === "1";
+
 const nextConfig: NextConfig = {
   // Keep the URLs the brief and sitemap use: /pricing/, /book-a-demo/ ...
   trailingSlash: true,
   poweredByHeader: false,
+  ...(WP ? { output: "export" as const, assetPrefix: "/wp-content/themes/nymo-psychiatry", distDir: ".next-wp" } : {}),
   async headers() {
+    if (WP) return [];
     return [
       {
         // Baseline security headers (QA): no framing, no MIME sniffing, no full referrers

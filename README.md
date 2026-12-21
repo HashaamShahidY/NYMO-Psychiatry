@@ -24,6 +24,21 @@ npm run build      # production build (every page is prerendered as static HTML)
 npm run start      # serve the production build
 ```
 
+## WordPress theme
+
+The same site can be installed on a WordPress site as a theme (an exact copy; page text is
+changed here, not in WordPress):
+
+```
+npm run build:wp -- --origin=https://nymopsychiatry.co.uk
+```
+
+This writes `dist/nymo-psychiatry-theme.zip`. In wp-admin: Appearance > Themes > Add New Theme > Upload
+Theme, then Activate; Settings > Permalinks: Post name. Book a Demo enquiries are emailed
+(Settings > General sets the address) and kept under Enquiries. The theme's PHP is in
+`wordpress/theme/`; see its `readme.txt`. WordPress must sit at the root of the domain, and the
+theme folder must stay named `nymo-psychiatry`.
+
 ## Deploying on Vercel
 
 Import the repository in Vercel: it detects Next.js, so keep the default settings. Every push
