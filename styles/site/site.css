@@ -99,6 +99,16 @@ svg.inl{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-r
 .legal-body h2{font-size:26px;margin:36px 0 12px}
 .legal-body p,.legal-body li{margin-bottom:12px}
 .legal-body ul{padding-left:22px}
+.legal-body section p a,.legal-body section li a,.legal-body>p a:not(.btn){font-weight:700;color:var(--primary);text-underline-offset:3px}
+.legal-date{color:var(--muted);font-size:15.5px}
+.legal-toc{margin:22px 0 8px;padding:22px 26px;border-radius:16px;background:var(--pale)}
+.legal-toc h2{font-size:19px;margin:0 0 10px}
+.legal-toc ol{columns:2;column-gap:32px;padding-left:24px;margin:0}
+.legal-toc li{margin-bottom:12px;break-inside:avoid}
+.legal-toc a{color:var(--primary);font-weight:700;text-underline-offset:3px}
+.legal-contact{font-style:normal;margin:16px 0;padding:18px 22px;border-left:4px solid var(--primary);background:var(--pale);border-radius:0 12px 12px 0}
+.legal-contact a{color:var(--primary);font-weight:700}
+@media (max-width:640px){.legal-toc ol{columns:1}}
 .todo{padding:16px 18px;border-radius:12px;background:var(--accent-soft);color:var(--navy);font-weight:700;border-left:4px solid var(--accent)}
 
 @media (max-width:1180px){

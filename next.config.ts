@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   // Keep the URLs the brief and sitemap use: /pricing/, /book-a-demo/ ...
   trailingSlash: true,
   poweredByHeader: false,
+  // The form's API routes are named route.api.ts: a static export cannot have them, so the
+  // WordPress build does not see them (the theme answers the same requests in PHP).
+  pageExtensions: WP ? ["tsx", "ts"] : ["api.ts", "tsx", "ts"],
   ...(WP ? { output: "export" as const, assetPrefix: "/wp-content/themes/nymo-psychiatry", distDir: ".next-wp" } : {}),
   async headers() {
     if (WP) return [];

@@ -22,6 +22,8 @@ if (!defined('ABSPATH')) {
 
 /** Origin baked into the build (canonical links, sitemap, schema). Swapped for this site's address. */
 const NYMO_BUILD_ORIGIN = '__NYMO_BUILD_ORIGIN__'; // filled in by scripts/build-wp.mjs
+/** Make webhook that fills the sales sheet; filled in by scripts/build-wp.mjs, can be changed in Settings > General */
+const NYMO_BUILD_WEBHOOK = '__NYMO_WEBHOOK__';
 /** Folder name the build expects: scripts and styles load from /wp-content/themes/<this>/_next/ */
 const NYMO_THEME_SLUG = 'nymo-psychiatry';
 
@@ -37,6 +39,9 @@ const NYMO_TYPES = array(
 	'avif' => 'image/avif',
 	'ico'  => 'image/x-icon',
 );
+
+// Phone and email checks for the Book a Demo form
+require __DIR__ . '/verify.php';
 
 /* ---------------------------------------------------------------- setup */
 
@@ -254,9 +259,16 @@ function nymo_enquiry(WP_REST_Request $request) {
 		'package'  => $field('package', 300),
 	);
 	// The same checks the form makes in the browser
-	$digits = preg_replace('~[\s()+\-]~', '', $d['phone']);
-	if (strlen($d['name']) < 2 || strlen($d['business']) < 2 || !preg_match('~^\d{10,13}$~', $digits) || !is_email($d['email'])) {
-		return new WP_REST_Response(array('ok' => false, 'error' => 'invalid'), 400);
+	$c = nymo_check_contact($d['phone'], $field('email', 160));
+	if (strlen($d['name']) < 2 || strlen($d['business']) < 2 || isset($c['errors'])) {
+		return new WP_REST_Response(array('ok' => false, 'error' => 'invalid') + (isset($c['errors']) ? array('errors' => $c['errors']) : array()), 400);
+	}
+	$d['email'] = $c['email'];
+	// Codes, when they are switched on: each needs the pass that nymo_verify_check() gave
+	$phone_on = (bool) nymo_phone_ways();
+	$email_on = $c['emailCode'];
+	if (($phone_on && !nymo_pass_ok('phone', $c['phone'], $field('phone_pass', 100))) || ($email_on && !nymo_pass_ok('email', $c['email'], $field('email_pass', 100)))) {
+		return new WP_REST_Response(array('ok' => false, 'error' => 'not_verified'), 403);
 	}
 	// At most 5 enquiries an hour from one address
 	$ip   = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
@@ -274,8 +286,8 @@ function nymo_enquiry(WP_REST_Request $request) {
 		'',
 		'Name: ' . $d['name'],
 		'Business: ' . $d['business'],
-		'Telephone: ' . $d['phone'],
-		'Email: ' . $d['email'],
+		'Telephone: ' . $d['phone'] . ($phone_on ? ' (checked with a code)' : ' (not checked with a code)'),
+		'Email: ' . $d['email'] . ($email_on ? ' (checked with a code)' : ' (not checked with a code)'),
 		'',
 		'Sent from page: ' . ($d['page'] !== '' ? $d['page'] : '(unknown)'),
 		'Button: ' . ($d['button'] !== '' ? $d['button'] : 'Direct'),
@@ -296,6 +308,15 @@ function nymo_enquiry(WP_REST_Request $request) {
 		'post_content' => $body, // plain text, already sanitised field by field
 	), true);
 
+	// Add it to the sales sheet. A failure never stops the visitor: the copy above and the email still have it
+	$sheet = nymo_send_lead($d, $c['phone'], $phone_on, $email_on);
+	if ($sheet !== '') {
+		$body .= "\n\n" . $sheet;
+		if (!is_wp_error($saved)) {
+			wp_update_post(array('ID' => $saved, 'post_content' => $body));
+		}
+	}
+
 	$to   = get_option('nymo_enquiry_email');
 	$to   = is_email($to) ? $to : get_option('admin_email');
 	$name = preg_replace('~[\r\n"<>]~', '', $d['name']);
@@ -305,6 +326,61 @@ function nymo_enquiry(WP_REST_Request $request) {
 		return new WP_REST_Response(array('ok' => false, 'error' => 'not_sent'), 500);
 	}
 	return new WP_REST_Response(array('ok' => true), 200);
+}
+
+/** Where enquiries are sent for the sales sheet ('' = nowhere) */
+function nymo_webhook() {
+	$url = get_option('nymo_webhook', null);
+	$url = $url === null ? NYMO_BUILD_WEBHOOK : (string) $url;
+	return strpos($url, 'https://') === 0 ? $url : '';
+}
+
+/**
+ * Sends an enquiry to the sales sheet through its webhook, as NYMO's other websites do: a
+ * form-encoded POST with the sheet's own field names. Same as lib/server/lead.ts in the Next.js
+ * project (change both together). Returns '' when sent or switched off, or what went wrong.
+ */
+function nymo_send_lead($d, $e164, $phone_on, $email_on) {
+	$url = nymo_webhook();
+	if ($url === '') {
+		return '';
+	}
+	// A cell starting with = + - or @ would run as a formula in the sheet
+	$text = function ($v) {
+		return preg_replace('~^[\s=+\-@]+~', '', $v);
+	};
+	$n     = '0' . substr($e164, 3);
+	$at    = strpos($n, '07') === 0 ? 5 : 4; // the space stops the sheet dropping the first 0
+	$yes   = function ($v) {
+		return $v ? 'checked with a code' : 'not checked with a code';
+	};
+	$what  = array('demo' => 'Demo request', 'quote' => 'Quote request', 'speak' => 'Call-back request');
+	$notes = array_filter(array(
+		$what[$d['intent']],
+		$d['package'] !== '' ? 'Plan: ' . $d['package'] : '',
+		'Page: ' . ($d['page'] !== '' ? $d['page'] : 'unknown'),
+		'Button: ' . ($d['button'] !== '' ? $d['button'] : 'Direct'),
+		$d['campaign'] !== '' ? 'Campaign: ' . $d['campaign'] : '',
+		'Phone ' . $yes($phone_on) . ', email ' . $yes($email_on),
+	));
+	$r = wp_safe_remote_post($url, array(
+		'timeout'     => 12,
+		'redirection' => 0,
+		'body'        => array(
+			'name'         => $text($d['name']),
+			'email'        => (preg_match('~^[=+\-@]~', $d['email']) ? "'" : '') . $d['email'],
+			'phone'        => substr($n, 0, $at) . ' ' . substr($n, $at),
+			'businessName' => $text($d['business']),
+			'notes'        => implode(' | ', $notes),
+			'leadSource'   => 'Nymo Psychiatry',
+		),
+	));
+	$code = is_wp_error($r) ? 0 : (int) wp_remote_retrieve_response_code($r);
+	if ($code >= 200 && $code < 300) {
+		return '';
+	}
+	error_log('NYMO enquiry: the sales sheet webhook failed (HTTP ' . $code . ')');
+	return 'NOT added to the sales sheet (' . ($code ? 'the webhook answered ' . $code : 'the webhook could not be reached') . '). Please add it by hand.';
 }
 
 /* ---------------------------------------------------------------- settings and checks */
@@ -320,6 +396,22 @@ add_action('admin_init', function () {
 			esc_html__('Email address for NYMO Psychiatry demo, quote and call-back requests. Empty: the administration email address above. Every enquiry is also kept under Enquiries.', 'nymo-psychiatry')
 		);
 	}, 'general', 'default', array('label_for' => 'nymo_enquiry_email'));
+	// The webhook that adds each enquiry to the sales sheet
+	register_setting('general', 'nymo_webhook', array('type' => 'string', 'sanitize_callback' => function ($v) {
+		$v = trim((string) $v);
+		if ($v === '' || (strpos($v, 'https://') === 0 && wp_http_validate_url($v))) {
+			return esc_url_raw($v);
+		}
+		add_settings_error('nymo_webhook', 'nymo_webhook', 'Sales sheet webhook not saved: it must be a full address starting with https://');
+		return nymo_webhook();
+	}));
+	add_settings_field('nymo_webhook', 'Sales sheet webhook', function () {
+		printf(
+			'<input type="url" name="nymo_webhook" id="nymo_webhook" value="%s" class="large-text code" autocomplete="off" /><p class="description">%s</p>',
+			esc_attr(nymo_webhook()),
+			esc_html__('Each enquiry is also sent here, which adds it to the sheet. Keep this address private: anyone who has it can write to the sheet. Empty: enquiries are only emailed and kept under Enquiries.', 'nymo-psychiatry')
+		);
+	}, 'general', 'default', array('label_for' => 'nymo_webhook'));
 });
 
 // Tell the administrator about anything that stops the site working

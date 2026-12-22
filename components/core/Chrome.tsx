@@ -109,19 +109,18 @@ export function Footer() {
           <div className="assure"><span>Assurance</span>{ASSURANCE.map((a) => <A key={a} href="/security-compliance-integrations/">{a}</A>)}</div>
           <div className="notice"><p>{SITE.notice}</p></div>
           <div className="legal">
-            {/* Registered company number and office address: to be supplied by NYMO */}
-            <p>&copy; {SITE.year} {SITE.company}. All rights reserved.</p>
+            <p>&copy; {SITE.year} {SITE.company}. All rights reserved.<br />Registered in England and Wales, company number {SITE.companyNo}. Registered office: {SITE.address}.</p>
             <ul>
               <li><A href="/privacy-policy/">Privacy policy</A></li><li><A href="/cookie-policy/">Cookie policy</A></li>
               <li><button type="button" data-cookie-settings="">Cookie settings</button></li>
-              <li><A href="/terms/">Terms</A></li><li><A href="/accessibility/">Accessibility</A></li>
+              <li><A href="/terms/">Terms and conditions</A></li><li><A href="/accessibility/">Accessibility</A></li>
             </ul>
           </div>
         </div>
       </footer>
       <div className="cookie" id="cookie" role="region" aria-label="Cookie choices">
         <b>Cookies on this site</b>
-        <p>We use essential cookies to make this site work. With your permission we also use analytics cookies to see how the site is used. <A href="/cookie-policy/">Cookie policy</A></p>
+        <p>We use essential cookies to make this site work. With your permission we also use analytics cookies to see how the site is used. <A href="/cookie-policy/">Cookie policy</A> and <A href="/privacy-policy/">privacy policy</A></p>
         <div className="btn-row"><button type="button" className="btn btn-primary btn-sm" data-consent="all">Accept analytics</button><button type="button" className="btn btn-outline btn-sm" data-consent="essential">Essential only</button></div>
       </div>
     </>

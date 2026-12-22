@@ -193,7 +193,15 @@ export const ProductsBlock = () => (
 );
 
 export const IntegrationLogos = () => (
-  <div className="logos reveal" aria-label="Works with"><span>Works with</span>{INTEGRATIONS.map((x) => <b key={x}>{x}</b>)}</div>
+  <div className="logos reveal">
+    <span id="works-with">Works with</span>
+    <ul aria-labelledby="works-with">
+      {INTEGRATIONS.map(([name, logo]) => (
+        // The name is written beside the logo, so the image itself needs no description
+        <li key={logo}><img src={`${process.env.NEXT_PUBLIC_ASSET_BASE ?? ""}/integrations/${logo}.svg`} alt="" width={30} height={30} loading="lazy" decoding="async" />{name}</li>
+      ))}
+    </ul>
+  </div>
 );
 
 export const FeatureGrid = ({ idx }: { idx: number[] }) => (

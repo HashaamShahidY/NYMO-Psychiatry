@@ -35,6 +35,7 @@ const env = {
   NEXT_PUBLIC_SITE_ORIGIN: ORIGIN,
   NEXT_PUBLIC_ASSET_BASE: `/wp-content/themes/${SLUG}`,
   NEXT_PUBLIC_FORM_ENDPOINT: "/wp-json/nymo/v1/enquiry",
+  NEXT_PUBLIC_VERIFY_BASE: "/wp-json/nymo/v1/verify/",
 };
 const r = spawnSync("npx next build", { stdio: "inherit", env, shell: true });
 if (r.status !== 0) process.exit(r.status ?? 1);
@@ -54,12 +55,17 @@ for (const file of walk(OUT)) {
   else if (/\.(html|txt|xml)$/.test(rel)) { copy(file, join(THEME, "pages", rel)); if (rel.endsWith(".html")) pages++; }
   else copy(file, join(THEME, rel)); // photos and icons
 }
-for (const n of ["style.css", "functions.php", "index.php", "readme.txt", "screenshot.jpg"]) {
+for (const n of ["style.css", "functions.php", "verify.php", "index.php", "readme.txt", "screenshot.jpg"]) {
   if (existsSync(join(SRC, n))) copy(join(SRC, n), join(THEME, n));
 }
 // The theme swaps this address for the WordPress site's own where it safely can
 const fn = join(THEME, "functions.php");
-writeFileSync(fn, readFileSync(fn, "utf8").replace("__NYMO_BUILD_ORIGIN__", ORIGIN));
+// The sales sheet webhook is a secret: it comes from the environment or .env.webhook.local (not in git)
+const secret = join(ROOT, ".env.webhook.local");
+const HOOK = (process.env.NYMO_ENQUIRY_URL ?? (existsSync(secret) ? /^NYMO_ENQUIRY_URL=(\S+)/m.exec(readFileSync(secret, "utf8"))?.[1] : "")) || "";
+if (HOOK && !/^https:\/\/[\w.\-/]+$/.test(HOOK)) { console.error("NYMO_ENQUIRY_URL is not a plain https address"); process.exit(1); }
+writeFileSync(fn, readFileSync(fn, "utf8").replace("__NYMO_BUILD_ORIGIN__", ORIGIN).replace("__NYMO_WEBHOOK__", HOOK));
+console.log(HOOK ? "Sales sheet webhook: included" : "Sales sheet webhook: NOT set (enquiries are emailed and saved only)");
 copy(join(SRC, "pages.htaccess"), join(THEME, "pages", ".htaccess"));
 if (!existsSync(join(THEME, "pages", "index.html")) || !existsSync(join(THEME, "pages", "404.html"))) {
   console.error("Export is missing index.html or 404.html");

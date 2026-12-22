@@ -18,6 +18,17 @@ WordPress posts, pages and page builders are not shown on the front end. wp-admi
 Each request is emailed and also kept under Enquiries in wp-admin. If emails do not arrive,
 check the hosting's email settings or install an SMTP plugin; the enquiries are still saved.
 
+== Sales sheet ==
+
+Each request is also sent to the sales sheet through a webhook (Settings > General > Sales sheet
+webhook). If that fails, the saved enquiry and the email say so. Keep the address private.
+
+== Phone and email codes ==
+
+The form checks that the phone number and email address are written correctly. It then emails a
+code to prove the address is real: this is on from the start, so send yourself a test request.
+Codes to phones (text, WhatsApp or phone call) need a Twilio account: Settings > NYMO verification.
+
 == Changing the site ==
 
 Page text and layout live in the NYMO Psychiatry Next.js project. Change them there,

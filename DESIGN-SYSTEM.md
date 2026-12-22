@@ -117,5 +117,6 @@ in one place for every site.
   the conversation. They do not make the diagnosis."
 - Wording: never "suffering from", "the mentally ill" or "committed suicide". The site sells
   software only and never offers patient care.
-- Icons only on feature cards. Trust marks, security blocks and integrations are text.
+- Icons only on feature cards. Trust marks and security blocks are text. "Works with" shows each company's
+  own logo beside its name (`public/integrations/`).
 - No brain or pill imagery, no chat widget. The demo form carries the NHS 111 / 999 warning above it.

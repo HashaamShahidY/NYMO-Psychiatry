@@ -24,6 +24,34 @@ npm run build      # production build (every page is prerendered as static HTML)
 npm run start      # serve the production build
 ```
 
+## Phone and email checks on the demo form
+
+- **Format** (always on): UK numbers only, premium and 084/087/070 numbers refused, email format,
+  a domain that can receive email, and "Did you mean gmail.com?". Rules: `lib/core/contact.ts`.
+- **Codes** (a second step after the four fields): text, WhatsApp or phone call, and email. On
+  Vercel they are off until these are set in Settings > Environment Variables, then redeploy:
+
+| Variable | Value |
+|---|---|
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | from the Twilio console |
+| `TWILIO_VERIFY_SERVICE_SID` | the Verify service (starts `VA`) |
+| `NYMO_VERIFY_CHANNELS` | any of `sms,whatsapp,call,email` (default `sms,call`) |
+| `NYMO_ENQUIRY_URL` | the Make webhook that fills the Nymo Sales Database sheet. Secret: see below |
+
+`whatsapp` needs an approved WhatsApp business sender on the Verify service; `email` needs a
+SendGrid account linked to it. In Twilio, allow the United Kingdom only and keep Fraud Guard on.
+In WordPress the theme emails codes itself; Twilio goes in Settings > NYMO verification.
+
+**Sales sheet.** Each finished enquiry is a form-encoded POST with `name`, `email`, `phone`,
+`businessName`, `notes` and `leadSource` (always `Nymo Psychiatry`), the names NYMO's other sites use.
+Anyone with the webhook address can write to the sheet and this repository is public, so never
+commit it: set it in Vercel, and in `.env.webhook.local` (`NYMO_ENQUIRY_URL=...`, ignored by git) for
+the WordPress build. In WordPress it can be changed in Settings > General.
+
+The server checks everything again (`app/api/`, or `wordpress/theme/verify.php`), and an enquiry
+without valid codes is refused. `npm run build:wp` overwrites `.next`: run `npm run build` again
+before `npm run start`.
+
 ## WordPress theme
 
 The same site can be installed on a WordPress site as a theme (an exact copy; page text is
@@ -50,10 +78,14 @@ left out of the sitemap.
 
 ## Still to confirm with NYMO (from the brief)
 
-- Domain, starting price (£149 + VAT a month), logo, contact email, company number and login URL.
+- Domain, starting price (£149 + VAT a month), logo, contact email and login URL. The company number and
+  registered office come from Companies House.
+- The privacy policy, terms and cookie policy: written from what the site does, for NYMO (and its legal
+  adviser) to approve. Check the retention wording, the service providers, and add an email address
+  (`SITE.email`), which then appears in the policies and footer.
 - Child and adolescent features, patient portal payments, the integrations list and licensing.
 - Controlled drugs wording for NYMO Rx (the site makes no controlled drugs claims for now).
 - Real product screenshots and the calm consultation photos the brief asks for: none were
   supplied, so the site uses HTML product screens with made-up patients and no photos.
-- The form endpoint: `data-endpoint` on the demo form is empty, so submissions go straight to
-  `/thank-you/` until the central NYMO sales endpoint is set.
+- `NYMO_ENQUIRY_URL` in Vercel: until it is set there, the Vercel site shows the thank-you page but
+  delivers the enquiry to nobody.
