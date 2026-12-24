@@ -3,9 +3,10 @@
 // copy arrives (brief: "Copy for the other 12 pages follows separately").
 // Content rules (brief): software only, never patient care; no suicide risk score, rating or
 // traffic light anywhere (NICE NG225); say "patients" and "people living with a mental illness".
+import type { PhotoRef } from "@/components/site/Photo";
 import type { IconName } from "@/components/core/icons";
 
-export type Card = { icon?: IconName; t: string; p: string; l: [string, string] };
+export type Card = { icon?: IconName; t: string; p: string; l: [string, string]; img?: PhotoRef };
 export type NavItem = [label: string, href: string, desc: string];
 export type NavGroup = { id: string; label: string; promo: { title: string; text: string; href: string; cta: string }; items: NavItem[] };
 export type MockName = "consult" | "dash" | "risk" | "meds" | "scales" | "rx" | "yp" | "portal" | "video" | "ai" | "security";
@@ -18,7 +19,7 @@ export type InnerPage = {
 
 export const SITE = {
   name: "NYMO Psychiatry",
-  origin: process.env.NEXT_PUBLIC_SITE_ORIGIN || "https://nymopsychiatry.co.uk", // brief: availability to be checked
+  origin: process.env.NEXT_PUBLIC_SITE_ORIGIN || "https://www.nymopsychiatry.co.uk", // the live site answers on www
   phone: "0330 088 7169",
   tel: "+443300887169",
   email: "", // to be confirmed by NYMO
@@ -103,12 +104,40 @@ export const FEATURES: Card[] = [
   { icon: "card", t: "Payments and invoices", p: "Take deposits, send invoices and see outstanding balances.", l: ["Practice management", "/psychiatry-practice-management-software/"] },
 ];
 
+/* ---------- real-life photos ----------
+   Brief: "natural photos of calm consultations, in person and by video". Avoid people holding their
+   heads, dark rooms, rain, broken or tangled heads, brain clip art, loose pills and empty couches.
+   Files: public/images, credits: public/images/CREDITS.md. A photo that is not there yet is left out. */
+const PH = {
+  listening: ["clinician-listening", "A clinician with a clipboard listens to a woman in a bright consulting room"],
+  first: ["first-conversation", "A clinician in glasses smiles as she takes notes during a conversation"],
+  practice: ["practice-colleagues", "Two colleagues looking at a laptop on a desk by the window"],
+  young: ["young-person", "A young person in a hoodie sits on a sofa, talking with a clinician who is taking notes"],
+  video: ["video-consultation", "A woman at home smiles and waves during a video call on her laptop"],
+  home: ["patient-at-home", "A woman at home smiles on the phone beside her laptop and notebook"],
+  treatment: ["treatment-talk", "A man on a sofa explains something to a clinician who is listening closely"],
+  review: ["review-meeting", "Two women talking at a round table beside a window"],
+  calm: ["calm-conversation", "A clinician leans in to listen to a woman sitting on a pale blue sofa"],
+  writing: ["writing-up", "A man smiles while working on a laptop in a light living room"],
+  typing: ["secure-typing", "Hands typing on a laptop at a dark wooden desk"],
+  training: ["team-training", "A woman points something out to a colleague on a computer screen"],
+} satisfies Record<string, PhotoRef>;
+
+export const HOME_PHOTO: PhotoRef = PH.training;
+export const PAGE_PHOTOS: Record<string, PhotoRef> = {
+  "/psychiatry-practice-management-software/": PH.practice, "/psychiatric-assessment-software/": PH.listening,
+  "/psychiatric-prescribing-software/": PH.treatment, "/medication-monitoring/": PH.review,
+  "/child-adolescent-psychiatry-software/": PH.young, "/mental-health-risk-documentation/": PH.calm,
+  "/patient-portal/": PH.home, "/online-psychiatry-software/": PH.video,
+  "/ai-scribe-psychiatry/": PH.writing, "/security-compliance-integrations/": PH.typing,
+};
+
 // Who we support (brief section 4): whole card clickable, no icons
 export const AUDIENCES: Card[] = [
-  { t: "Solo psychiatrists", p: "Run bookings, notes, prescribing, letters and invoices without a large admin team.", l: ["Practice management", "/psychiatry-practice-management-software/"] },
-  { t: "Psychiatric clinics", p: "Give clinicians and administrators one shared view of the caseload.", l: ["Practice management", "/psychiatry-practice-management-software/"] },
-  { t: "Child and adolescent services", p: "Keep parent, carer and school information organised alongside the young person's record.", l: ["Child and adolescent psychiatry", "/child-adolescent-psychiatry-software/"] },
-  { t: "Online psychiatry providers", p: "Book, consult, prescribe and follow up with patients remotely.", l: ["Online psychiatry and video", "/online-psychiatry-software/"] },
+  { t: "Solo psychiatrists", p: "Run bookings, notes, prescribing, letters and invoices without a large admin team.", l: ["Practice management", "/psychiatry-practice-management-software/"], img: PH.first },
+  { t: "Psychiatric clinics", p: "Give clinicians and administrators one shared view of the caseload.", l: ["Practice management", "/psychiatry-practice-management-software/"], img: PH.practice },
+  { t: "Child and adolescent services", p: "Keep parent, carer and school information organised alongside the young person's record.", l: ["Child and adolescent psychiatry", "/child-adolescent-psychiatry-software/"], img: PH.young },
+  { t: "Online psychiatry providers", p: "Book, consult, prescribe and follow up with patients remotely.", l: ["Online psychiatry and video", "/online-psychiatry-software/"], img: PH.video },
 ];
 
 // Security and governance (brief section 12)
@@ -155,8 +184,8 @@ export const INNER: InnerPage[] = [
   {
     slug: "/psychiatry-practice-management-software/", group: "Practice", h1: "Psychiatry practice management software",
     title: "Practice Management for Psychiatrists | NYMO Psychiatry",
-    meta: "Practice management software for UK private psychiatrists and psychiatric clinics: dashboard, online booking, records, payments, invoices and reporting.",
-    lead: "A dashboard, booking, records, payments and reporting for private psychiatrists and psychiatric clinics, in one place.",
+    meta: "Practice management for psychiatrists and private clinics in the UK: one place for booking, records, payments, invoices and reporting.",
+    lead: "Practice management for psychiatrists and private clinics: a dashboard, booking, records, payments and reporting in one place.",
     mock: "dash", step: 0,
     section: { h2: "Keep your attention on the patient, not the software", p: CONNECTED,
       ticks: ["Run bookings, notes, prescribing, letters and invoices without a large admin team", "Give clinicians and administrators one shared view of the caseload", "Take deposits, send invoices and see outstanding balances"] },
@@ -164,8 +193,8 @@ export const INNER: InnerPage[] = [
   },
   {
     slug: "/psychiatric-assessment-software/", group: "Clinical", h1: "Psychiatric assessment software",
-    title: "Psychiatric Assessment Software | Mental State Examination | NYMO",
-    meta: "Record the history, Mental State Examination, rating scales and reports for psychiatric assessments in one consultation screen. Built for UK psychiatrists.",
+    title: "Psychiatric Assessment Software | NYMO Psychiatry",
+    meta: "Psychiatric assessment software for UK psychiatrists. Record the history, Mental State Examination, rating scales and report in one screen.",
     lead: "History, Mental State Examination, rating scales and reports, all from one consultation screen.",
     mock: "scales", step: 2,
     section: { h2: "Progress you can talk through with patients",
@@ -177,7 +206,7 @@ export const INNER: InnerPage[] = [
   {
     slug: "/psychiatric-prescribing-software/", group: "Clinical", h1: "Psychiatric prescribing software",
     title: "Psychiatric Prescribing Software | NYMO Rx | NYMO Psychiatry",
-    meta: "Private electronic prescribing for UK psychiatrists through NYMO Rx, with dose history and secure signing from the patient's record.",
+    meta: "Psychiatric prescribing software for UK psychiatrists. Prescribe privately through NYMO Rx, with dose history and secure signing.",
     lead: "Private prescribing through NYMO Rx, with dose history close to hand and secure signing.",
     mock: "rx", step: 4,
     section: { h2: "Prescribe from the consultation, with dose history close to hand",
@@ -187,8 +216,8 @@ export const INNER: InnerPage[] = [
   },
   {
     slug: "/medication-monitoring/", group: "Clinical", h1: "Medication management and monitoring",
-    title: "Medication Management and Monitoring for Psychiatry | NYMO",
-    meta: "See which medication reviews are due and where monitoring is still outstanding. Dose history and treatment plans stay with the patient's record.",
+    title: "Medication Monitoring Software for Psychiatry | NYMO",
+    meta: "Medication monitoring for psychiatry. See which reviews are due and what is still outstanding, with dose history beside the treatment plan.",
     lead: "Reviews due, outstanding monitoring and treatment plans, kept in view for every patient.",
     mock: "meds", step: 5,
     section: { h2: "Medication reviews that stay visible",
@@ -198,7 +227,7 @@ export const INNER: InnerPage[] = [
   {
     slug: "/child-adolescent-psychiatry-software/", group: "Clinical", h1: "Child and adolescent psychiatry software",
     title: "Child and Adolescent Psychiatry Software | NYMO Psychiatry",
-    meta: "Keep parent and carer contacts, consent, school information and age-suitable forms organised alongside the young person's record.",
+    meta: "Child and adolescent psychiatry software that keeps carer contacts, consent, school information and age-suitable forms with the record.",
     lead: "Parent and carer contacts, consent, school information and age-suitable forms, alongside the young person's record.",
     mock: "yp", step: 1,
     section: { h2: "The young person's record, with the people around them",
@@ -208,8 +237,8 @@ export const INNER: InnerPage[] = [
   {
     slug: "/mental-health-risk-documentation/", group: "Clinical", h1: "Risk assessment and documentation",
     title: "Mental Health Risk Documentation Software | NYMO Psychiatry",
-    meta: "Document your risk formulation, safety plan and review date in your own words. NYMO does not calculate risk scores or ratings.",
-    lead: "Risk formulation, safety plans and review dates, recorded in your own words.",
+    meta: "Mental health risk documentation in your own words: formulation, safety plan and review date. NYMO does not calculate risk scores.",
+    lead: "Mental health risk documentation in your own words, with formulations, safety plans and review dates on the record.",
     mock: "risk", step: 2,
     section: { h2: "Risk recorded in your own words",
       p: ["Risk changes, and it cannot be reduced to a score. NYMO gives you space to document your formulation, what helps keep the patient safe and when you will review it.", "Risk reviews that are due appear on your dashboard."],
@@ -219,7 +248,7 @@ export const INNER: InnerPage[] = [
   {
     slug: "/patient-portal/", group: "Practice", h1: "Patient portal for psychiatry practices",
     title: "Patient Portal for Psychiatry Practices | NYMO Psychiatry",
-    meta: "A private, simple way for patients to complete forms and questionnaires, give consent, join video calls, receive approved letters and pay invoices.",
+    meta: "A patient portal for psychiatry practices. Patients complete forms, give consent, join video calls, receive approved letters and pay invoices.",
     lead: "What patients see and do online: forms, consent, appointments, approved letters and invoices.",
     mock: "portal", step: 1,
     section: { h2: "A private, simple way for patients to stay in touch with your practice",
@@ -230,8 +259,8 @@ export const INNER: InnerPage[] = [
   {
     slug: "/online-psychiatry-software/", group: "Practice", h1: "Online psychiatry and video consultations",
     title: "Online Psychiatry Software and Video Consultations | NYMO",
-    meta: "Booking, video consultations, notes and follow-up for remote psychiatry practice. Book, consult, prescribe and follow up with patients online.",
-    lead: "Booking, video, notes and follow-up for remote practice.",
+    meta: "Online psychiatry software for UK practices. Book, consult by video, write notes, prescribe and follow up with patients remotely.",
+    lead: "Online psychiatry software for remote practice: booking, video, notes and follow-up in one place.",
     mock: "video", step: 0,
     section: { h2: "Book, consult, prescribe and follow up remotely",
       p: ["Offer online booking, send reminders and hold video consultations.", "Patients choose an appointment, pay a deposit if you need one and complete their history, questionnaires and consent online before the visit."] },
@@ -240,8 +269,8 @@ export const INNER: InnerPage[] = [
   {
     slug: "/ai-scribe-psychiatry/", group: "Practice", h1: "AI scribe and psychiatric reporting",
     title: "AI Scribe for Psychiatrists | Reports and GP Letters | NYMO",
-    meta: "NYMO Smart AI drafts consultation notes, reports and GP letters for psychiatrists to review, correct and approve. The AI does not diagnose.",
-    lead: "Notes, reports and GP letters drafted by NYMO Smart AI, with clinician approval every time.",
+    meta: "An AI scribe for psychiatrists. NYMO Smart AI drafts notes, reports and GP letters for you to review and approve. The AI does not diagnose.",
+    lead: "An AI scribe for psychiatrists: notes, reports and GP letters drafted by NYMO Smart AI, with clinician approval every time.",
     mock: "ai", step: 3,
     section: { h2: "Spend less of your evening writing letters",
       p: ["NYMO Smart AI drafts consultation notes, reports and GP letters for you to review. You can correct the wording, remove anything that should not be shared and approve the final version."],
@@ -251,7 +280,7 @@ export const INNER: InnerPage[] = [
   {
     slug: "/security-compliance-integrations/", group: null, h1: "Compliance, security and integrations",
     title: "Security, Compliance and Integrations | NYMO Psychiatry",
-    meta: "How NYMO Psychiatry protects patient data: UK hosting, role-based access, audit trails, clinical safety and the tools it connects with.",
+    meta: "Security and integrations for psychiatry: UK data hosting, role-based access, audit trails, clinical safety and the tools NYMO connects with.",
     lead: "Assurance, data protection, access controls and connected systems.",
     mock: "security", step: 3,
     section: { h2: "Built for some of the most sensitive records in healthcare", p: ["Data is held in the UK, access is controlled by role and activity is recorded in an audit trail."] },

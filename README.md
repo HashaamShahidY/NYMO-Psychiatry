@@ -89,3 +89,10 @@ left out of the sitemap.
   supplied, so the site uses HTML product screens with made-up patients and no photos.
 - `NYMO_ENQUIRY_URL` in Vercel: until it is set there, the Vercel site shows the thank-you page but
   delivers the enquiry to nobody.
+
+## Search settings (WordPress)
+
+The WordPress pages are ready-made HTML, so `wordpress/theme/seo.php` writes Yoast SEO's settings into
+them. Titles and descriptions start from `pageMeta()` in the pages and `lib/site/content.ts`;
+keyphrases are in `wordpress/keyphrases.json`. After uploading a theme with new wording, press
+"Update the search wording" in wp-admin. Anything changed in Yoast by hand is kept.

@@ -13,6 +13,13 @@ The NYMO Psychiatry website as a WordPress theme.
 The whole site, at its usual addresses (/pricing/, /book-a-demo/ ...), now comes from this theme.
 WordPress posts, pages and page builders are not shown on the front end. wp-admin is unchanged.
 
+== Search settings (Yoast SEO) ==
+
+Install and activate Yoast SEO, then press "Set up Yoast for this site" on the notice in wp-admin.
+Every page then has an entry under Pages with its Google title, description and keyphrase filled in.
+Change them in the Yoast SEO box there. The text of these entries is only a copy for Yoast to check:
+changing it does not change the website. The sitemap is /sitemap_index.xml.
+
 == Book a Demo ==
 
 Each request is emailed and also kept under Enquiries in wp-admin. If emails do not arrive,
@@ -31,6 +38,6 @@ Codes to phones (text, WhatsApp or phone call) need a Twilio account: Settings >
 
 == Changing the site ==
 
-Page text and layout live in the NYMO Psychiatry Next.js project. Change them there,
+Page text, photos and layout live in the NYMO Psychiatry Next.js project. Change them there,
 run `npm run build:wp`, and upload the new zip (Appearance > Themes > Add New Theme >
 Upload Theme > Replace current with uploaded).

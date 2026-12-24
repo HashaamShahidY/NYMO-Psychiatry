@@ -307,3 +307,48 @@ svg.inl{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-r
 .center-link{text-align:center;margin-top:24px}
 @media (max-width:960px){ .ai-split{grid-template-columns:minmax(0,1fr)} }
 .plan-price{font-weight:800;color:var(--primary);font-size:17px;margin:-4px 0 6px}
+
+/* ---------- real-life photos (brief: calm consultations, in person and by video) ---------- */
+picture{display:block}
+picture img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* product-page hero: framed photo in front of the globe, with a soft navy grade and 3D tilt */
+.phero .globe-box.has-photo{display:flex;align-items:center;justify-content:center;perspective:1400px}
+.phero .has-photo .globe{opacity:.75}
+.ph-frame{position:relative;z-index:2;margin:0;width:94%;aspect-ratio:3/2;border-radius:18px;overflow:hidden;background:var(--ink);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 44px 90px -40px rgba(0,0,0,.9),0 18px 40px -24px rgba(0,0,0,.6);
+  transform:rotateY(-8deg) rotateX(2deg);transition:transform .7s var(--ease)}
+.ph-frame:hover{transform:rotateY(-3deg) rotateX(1deg)}
+.ph-frame picture{position:absolute;inset:0}
+.ph-frame img{filter:saturate(.86) contrast(1.05) brightness(.93)}
+.ph-frame::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(7,20,31,0) 52%,rgba(7,20,31,.6)),
+    linear-gradient(125deg,color-mix(in srgb,var(--primary) 22%,transparent),transparent 42%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+@media (min-width:961px) and (max-width:1180px){
+  .phero .wrap:has(.has-photo){grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  .phero .globe-box.has-photo{display:flex;height:340px}
+}
+@media (max-width:960px){
+  .phero .globe-box.has-photo{display:block;height:auto;margin-top:4px}
+  .phero .has-photo .globe{display:none}
+  .ph-frame{width:100%;max-width:560px;aspect-ratio:16/9;transform:none}
+  .ph-frame:hover{transform:none}
+}
+
+/* homepage "Who we support": photo across the top of each card */
+.card.has-photo{overflow:hidden}
+.card-photo{margin:-28px -28px 6px;aspect-ratio:16/10;overflow:hidden;position:relative;background:var(--ink)}
+.card-photo img{transition:transform .6s var(--ease);filter:saturate(.9) contrast(1.03)}
+.card-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(7,20,31,.28));pointer-events:none}
+.card-link:hover .card-photo img{transform:scale(1.045)}
+@media (max-width:560px){.card-photo{margin:-22px -22px 4px}}
+
+/* homepage implementation: heading beside a wide framed photo */
+.impl-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px;align-items:center;margin-bottom:48px}
+.impl-head .sec-head{display:block;margin-bottom:0}
+.ph-band{margin:0;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--ink);box-shadow:var(--shadow-card-hover,0 24px 48px -28px rgba(7,20,31,.5))}
+.ph-band img{filter:saturate(.9) contrast(1.03)}
+@media (max-width:960px){.impl-head{grid-template-columns:minmax(0,1fr);margin-bottom:36px}}
+@media (prefers-reduced-motion:reduce){.ph-frame,.card-photo img{transition:none}}

@@ -42,6 +42,8 @@ const NYMO_TYPES = array(
 
 // Phone and email checks for the Book a Demo form
 require __DIR__ . '/verify.php';
+// Page titles, descriptions and structured data, managed with Yoast SEO
+require __DIR__ . '/seo.php';
 
 /* ---------------------------------------------------------------- setup */
 
@@ -65,6 +67,17 @@ function nymo_route() {
 		nymo_not_found();
 	}
 	$pages = get_template_directory() . '/pages';
+
+	// One address for the site: www and non-www both answer, so send visitors to the one in Settings > General
+	$want = strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST));
+	$host = isset($_SERVER['HTTP_HOST']) ? preg_replace('~:\d+$~', '', strtolower(sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])))) : '';
+	if ($host !== $want && ($host === 'www.' . $want || 'www.' . $host === $want)) {
+		nymo_redirect($path);
+	}
+	if ($path === '/sitemap.xml' && nymo_seo_sitemap() !== '') {
+		wp_safe_redirect(nymo_seo_sitemap(), 301);
+		exit;
+	}
 
 	// /pricing/index.html -> /pricing/
 	if (preg_match('~^(.*/)index\.html$~', $path, $m)) {
@@ -162,6 +175,11 @@ function nymo_localise($text, $is_html) {
 			$text = str_replace(NYMO_BUILD_ORIGIN, $origin, $text);
 		}
 	}
+	if ($is_html) {
+		$text = nymo_seo_html($text);
+	} elseif (nymo_seo_sitemap() !== '') {
+		$text = preg_replace('~^Sitemap:.*$~m', 'Sitemap: ' . nymo_seo_sitemap(), $text); // robots.txt
+	}
 	if ($is_html && !get_option('blog_public')) {
 		$text = preg_replace('~<meta name="robots"[^>]*>~i', '', $text);
 		$text = preg_replace('~<head>~i', '<head><meta name="robots" content="noindex, nofollow"/>', $text, 1);
@@ -190,10 +208,11 @@ function nymo_send_file($file, $ext, $localise) {
 		$type = 'text/x-component'; // page data for client-side navigation
 	}
 	$mtime = filemtime($file);
-	$etag  = '"' . md5($file . $mtime . filesize($file)) . '"';
+	$data  = $ext === 'txt' && !$localise ? nymo_seo_txt((string) file_get_contents($file)) : null; // titles come from Yoast
+	$etag  = '"' . md5($file . $mtime . ($data === null ? filesize($file) : $data)) . '"';
 	status_header(200);
 	header('Content-Type: ' . $type);
-	header('Cache-Control: ' . ($localise ? 'public, max-age=3600' : 'public, max-age=86400'));
+	header('Cache-Control: ' . ($localise || $data !== null ? 'public, max-age=3600' : 'public, max-age=86400'));
 	header('ETag: ' . $etag);
 	nymo_security_headers();
 	if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && trim(wp_unslash($_SERVER['HTTP_IF_NONE_MATCH'])) === $etag) {
@@ -202,6 +221,8 @@ function nymo_send_file($file, $ext, $localise) {
 	}
 	if ($localise) {
 		echo nymo_localise((string) file_get_contents($file), false); // phpcs:ignore WordPress.Security.EscapeOutput
+	} elseif ($data !== null) {
+		echo $data; // phpcs:ignore WordPress.Security.EscapeOutput -- pre-built page data
 	} else {
 		header('Content-Length: ' . filesize($file));
 		readfile($file);

@@ -5,7 +5,8 @@ import {
   SecurityBlocks, Stage, Stepper, TrustStrip, faqSchema, vars,
 } from "@/components/core/Sections";
 import { AiLetters, ConsultMap, ConsultScreen, MedsScreen, Portal, RiskScreen, ScalesScreen } from "@/components/site/Mocks";
-import { AUDIENCES, CONNECTED, FAQS, FEATURES, IMPLEMENTATION, PORTAL_LIST, SITE } from "@/lib/site/content";
+import { AUDIENCES, CONNECTED, FAQS, FEATURES, IMPLEMENTATION, PORTAL_LIST, SITE, HOME_PHOTO } from "@/lib/site/content";
+import { Photo, hasPhoto } from "@/components/site/Photo";
 import { pageMeta } from "@/lib/site/meta";
 
 export const metadata = pageMeta({
@@ -17,6 +18,7 @@ export const metadata = pageMeta({
 const faqIdx = FAQS.map((_, i) => i);
 const d1 = vars({ "--d": 1 });
 const mt18 = { marginTop: 18 };
+const implHead = <SecHead eb="Implementation" h2="Move over without losing your way of working" id="impl-h" />;
 
 export default function Home() {
   return (
@@ -119,7 +121,7 @@ export default function Home() {
 
       {/* 13. Implementation */}
       <section className="sec" aria-labelledby="impl-h"><div className="wrap">
-        <SecHead eb="Implementation" h2="Move over without losing your way of working" id="impl-h" />
+        {hasPhoto(HOME_PHOTO) ? <div className="impl-head">{implHead}<figure className="ph-band reveal"><Photo src={HOME_PHOTO} sizes="(max-width: 960px) 92vw, 560px" /></figure></div> : implHead}
         <ol className="steps4">{IMPLEMENTATION.map((s, i) => <li key={s[0]} className="reveal" style={vars({ "--d": i })}><b>{s[0]}</b><p>{s[1]}</p></li>)}</ol>
         <div className="btn-row reveal" style={{ marginTop: 32 }}><a className="btn btn-primary" href="/book-a-demo/" data-intent="speak">Speak to Our Team<Icon name="arrow" /></a></div>
       </div></section>

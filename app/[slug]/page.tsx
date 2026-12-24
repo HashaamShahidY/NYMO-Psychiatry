@@ -5,7 +5,8 @@ import {
   Stage, Stepper, TrustStrip, crumbSchema, faqSchema, vars,
 } from "@/components/core/Sections";
 import { MOCKS } from "@/components/site/Mocks";
-import { INNER } from "@/lib/site/content";
+import { PAGE_PHOTOS, INNER } from "@/lib/site/content";
+import { HeroPhoto, hasPhoto } from "@/components/site/Photo";
 import { pageMeta } from "@/lib/site/meta";
 
 // The 10 product pages share one template (brief: short hero, problem, workflow with screens,
@@ -28,13 +29,13 @@ export async function generateMetadata({ params }: Props) {
 export default async function InnerPage({ params }: Props) {
   const p = bySlug((await params).slug);
   if (!p) notFound();
-  const s = p.section;
+  const s = p.section, photo = PAGE_PHOTOS[p.slug];
   const Mock = MOCKS[p.mock];
   const mock = Mock ? <Mock /> : null;
 
   return (
     <Page path={p.slug} schema={[crumbSchema(p.slug, p.h1), faqSchema(p.faqs)]}>
-      <PageHero h1={p.h1} group={p.group} lead={p.lead} />
+      <PageHero h1={p.h1} group={p.group} lead={p.lead} media={photo && hasPhoto(photo) ? <HeroPhoto src={photo} /> : null} />
       {p.mock === "security" ? (
         <>
           <section className="sec" aria-labelledby="s-h"><div className="wrap">

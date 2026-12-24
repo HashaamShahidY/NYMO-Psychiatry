@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.origin),
   title: SITE.name,
   description: SITE.strap,
-  icons: { icon: { url: "/logo.svg", type: "image/svg+xml" } },
   formatDetection: { telephone: false },
 };
 

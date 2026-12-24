@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { A } from "./A";
 import { Icon } from "./Icon";
 import { Footer, Header } from "./Chrome";
+import { Photo, hasPhoto } from "@/components/site/Photo";
 import { FAQS, FEATURES, INTEGRATIONS, NAV, PRODUCTS, SECURITY, SITE, TRUST, WORKFLOW, type Card } from "@/lib/site/content";
 
 /** Inline CSS custom properties, e.g. vars({ "--d": 2 }) */
@@ -40,8 +41,10 @@ export function SecHead({ eb, h2, id, lead, center = false }: { eb?: string; h2:
 }
 
 export function CardLink({ c, i }: { c: Card; i: number }) {
+  const img = c.img && hasPhoto(c.img) ? c.img : null;
   return (
-    <article className="card card-link reveal" style={vars({ "--d": i })}>
+    <article className={`card card-link reveal${img ? " has-photo" : ""}`} style={vars({ "--d": i })}>
+      {img ? <Photo src={img} className="card-photo" sizes="(max-width: 560px) 92vw, (max-width: 1180px) 46vw, 290px" /> : null}
       {c.icon ? <span className="ic"><Icon name={c.icon} /></span> : null}
       <h3><A href={c.l[1]}>{c.t}</A></h3><p>{c.p}</p>
       <span className="link-arrow" aria-hidden="true">{c.l[0]}<Icon name="arrow" /></span>
@@ -209,7 +212,8 @@ export const FeatureGrid = ({ idx }: { idx: number[] }) => (
 );
 
 /* ---------------- inner-page hero + related ---------------- */
-export function PageHero({ h1, group, lead, labels, children }: { h1: string; group?: string | null; lead: string; labels?: string; children?: ReactNode }) {
+/** media: optional framed photo that sits in front of the globe (it shows on phones too) */
+export function PageHero({ h1, group, lead, labels, children, media }: { h1: string; group?: string | null; lead: string; labels?: string; children?: ReactNode; media?: ReactNode }) {
   return (
     <section className="phero on-dark" aria-labelledby="h1">
       <Net density=".45" /><Orbs />
@@ -221,7 +225,7 @@ export function PageHero({ h1, group, lead, labels, children }: { h1: string; gr
             <div className="btn-row rise r3"><a className="btn btn-primary" href="/book-a-demo/">Book a Demo<Icon name="arrow" /></a><a className="btn btn-ghost" href="/book-a-demo/" data-intent="speak">Speak to Our Team</a></div>
           )}
         </div>
-        <div className="globe-box rise r3"><Globe labels={labels} scale=".38" /></div>
+        <div className={`globe-box rise r3${media ? " has-photo" : ""}`}><Globe labels={labels} scale=".38" showLabels={media ? false : undefined} />{media}</div>
       </div>
     </section>
   );

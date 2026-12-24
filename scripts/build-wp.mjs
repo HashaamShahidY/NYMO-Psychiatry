@@ -24,11 +24,13 @@ const THEME = join(DIST, SLUG);
 const SRC = join(ROOT, "wordpress", "theme");
 
 const arg = process.argv.find((a) => a.startsWith("--origin="));
-const ORIGIN = (arg ? arg.slice(9) : "https://nymopsychiatry.co.uk").replace(/\/+$/, "");
+const ORIGIN = (arg ? arg.slice(9) : "https://www.nymopsychiatry.co.uk").replace(/\/+$/, "");
 if (!/^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(ORIGIN)) { console.error(`Bad --origin: ${ORIGIN}`); process.exit(1); }
 
 // 1. export
+const SEO = join(ROOT, ".next-wp-seo"); // each page's title and description, written by lib/site/meta.ts
 rmSync(OUT, { recursive: true, force: true });
+rmSync(SEO, { recursive: true, force: true });
 const env = {
   ...process.env,
   NYMO_WP: "1",
@@ -55,7 +57,7 @@ for (const file of walk(OUT)) {
   else if (/\.(html|txt|xml)$/.test(rel)) { copy(file, join(THEME, "pages", rel)); if (rel.endsWith(".html")) pages++; }
   else copy(file, join(THEME, rel)); // photos and icons
 }
-for (const n of ["style.css", "functions.php", "verify.php", "index.php", "readme.txt", "screenshot.jpg"]) {
+for (const n of ["style.css", "functions.php", "verify.php", "seo.php", "index.php", "readme.txt", "screenshot.jpg"]) {
   if (existsSync(join(SRC, n))) copy(join(SRC, n), join(THEME, n));
 }
 // The theme swaps this address for the WordPress site's own where it safely can
@@ -66,6 +68,30 @@ const HOOK = (process.env.NYMO_ENQUIRY_URL ?? (existsSync(secret) ? /^NYMO_ENQUI
 if (HOOK && !/^https:\/\/[\w.\-/]+$/.test(HOOK)) { console.error("NYMO_ENQUIRY_URL is not a plain https address"); process.exit(1); }
 writeFileSync(fn, readFileSync(fn, "utf8").replace("__NYMO_BUILD_ORIGIN__", ORIGIN).replace("__NYMO_WEBHOOK__", HOOK));
 console.log(HOOK ? "Sales sheet webhook: included" : "Sales sheet webhook: NOT set (enquiries are emailed and saved only)");
+// Starting values for Yoast SEO (wordpress/theme/seo.php), with each page's text for Yoast to check
+const phrases = JSON.parse(readFileSync(join(ROOT, "wordpress", "keyphrases.json"), "utf8"));
+const seo = {};
+for (const file of readdirSync(SEO).sort()) {
+  const { path, title, description, noindex } = JSON.parse(readFileSync(join(SEO, file), "utf8"));
+  const html = readFileSync(join(THEME, "pages", path, "index.html"), "utf8");
+  // A placeholder split between two pieces of page data would reach the visitor as it is
+  const data = [...html.matchAll(/self\.__next_f\.push\((\[1,.*?\])\)<\/script>/gs)].map((m) => JSON.parse(m[1])[1]).join("");
+  const mark = `%NYMO_TITLE:${path}%`;
+  const count = (s) => s.split(mark).length - 1;
+  if (!html.includes(`<title>${mark}</title>`) || count(html) !== count(data) + 1) { console.error(`Title placeholder missing or split: ${path}`); process.exit(1); }
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>")).replace(/<(script|style|svg|noscript|nav)\b.*?<\/\1>/gs, "").replace(/<p class="eyebrow">.*?<\/p>/gs, "") // no breadcrumb or small labels
+    .replace(/(<h3\b[^>]*>)\s*<button\b[^>]*>(.*?)<\/button>/gs, "$1$2").replace(/<button\b.*?<\/button>/gs, ""); // questions are buttons in a heading
+  const text = (s) => s.replace(/<(?!\/?a\b)[^>]+>/g, " ").replace(/<a\b[^>]*?href="([^"]*)"[^>]*>/g, '<a href="$1">').replace(/\s+/g, " ").trim();
+  const name = text(/<h1\b[^>]*>(.*?)<\/h1>/s.exec(main)[1]).replace(/&amp;/g, "&").replace(/&#x27;/g, "'");
+  const content = [...main.matchAll(/<(h2|h3|p|li)\b[^>]*>(.*?)<\/\1>|<img\b[^>]*>/gs)].map((m) => {
+    if (!m[1]) { const alt = /alt="([^"]+)"/.exec(m[0]), src = /src="([^"]+)"/.exec(m[0]); return alt && src ? `<img src="${src[1]}" alt="${alt[1]}" />` : ""; }
+    const t = text(m[2]);
+    return t && (m[1] !== "li" || t.length > 25) ? `<${m[1]}>${t}</${m[1]}>`.replace(/^<li>(.*)<\/li>$/, "<ul><li>$1</li></ul>") : "";
+  }).filter(Boolean).join("\n");
+  seo[path] = { title, description, noindex, name, keyphrase: phrases[path] ?? "", content };
+}
+if (Object.keys(phrases).some((p) => !seo[p])) { console.error("wordpress/keyphrases.json names a page that does not exist"); process.exit(1); }
+writeFileSync(join(THEME, "pages", "seo.json"), JSON.stringify(seo));
 copy(join(SRC, "pages.htaccess"), join(THEME, "pages", ".htaccess"));
 if (!existsSync(join(THEME, "pages", "index.html")) || !existsSync(join(THEME, "pages", "404.html"))) {
   console.error("Export is missing index.html or 404.html");

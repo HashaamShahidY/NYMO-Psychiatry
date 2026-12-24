@@ -4,8 +4,8 @@ import { pageMeta } from "@/lib/site/meta";
 
 export const metadata = pageMeta({
   path: "/pricing/",
-  title: "Pricing | NYMO Psychiatry",
-  description: "Plans for solo psychiatrists, psychiatric clinics and larger teams, starting from £149 + VAT per month. Build your setup and request a quote.",
+  title: "Psychiatry Software Pricing | NYMO Psychiatry",
+  description: "Psychiatry software pricing for solo psychiatrists, clinics and larger teams, from £149 + VAT per month. Build your setup and get a quote.",
 });
 
 // Brief: "Plans start from £149 + VAT per month" (to be confirmed). Other prices come by quote.
@@ -21,7 +21,7 @@ const FAQ_IDX = [9, 1, 6, 8];
 export default function Pricing() {
   return (
     <Page path="/pricing/" schema={[crumbSchema("/pricing/", "Pricing"), faqSchema(FAQ_IDX)]}>
-      <PageHero h1="Pricing for psychiatrists, clinics and larger teams" lead="Plans start from £149 + VAT per month. The right plan depends on your team size and the features you need. Build your setup below and we will send a quote.">
+      <PageHero h1="Pricing for psychiatrists, clinics and larger teams" lead="Plans start from £149 + VAT per month. Pricing for our psychiatry software depends on your team size and the features you need. Build your setup below and we will send a quote.">
         <div className="btn-row rise r3"><a className="btn btn-primary" href="/book-a-demo/" data-intent="quote">Request a Quote<Icon name="arrow" /></a><a className="btn btn-ghost" href="/book-a-demo/">Book a Demo</a></div>
       </PageHero>
 
